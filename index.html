@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerard's Investment Portfolio</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --header-yellow: #facc15;
+            --border: #cbd5e1;
+            --green: #15803d;
+            --red: #b91c1c;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px 10px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+        .title {
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* Responsive Table Container with Sticky Locking */
+        .table-wrapper {
+            background: var(--card);
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            overflow: auto;
+            max-height: 80vh;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: var(--header-yellow);
+            color: #000;
+            font-weight: 700;
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 2px solid #eab308;
+            border-right: 1px solid var(--border);
+            white-space: normal;
+            word-wrap: break-word;
+            vertical-align: bottom;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            white-space: nowrap;
+            background-color: var(--card);
+        }
+
+        tr:nth-child(even) td {
+            background-color: #fdfdfd;
+        }
+
+        /* Compact Text Wrapping for Asset Column */
+        .col-asset {
+            max-width: 130px;
+            white-space: normal !important;
+            word-wrap: break-word;
+            line-height: 1.3;
+        }
+
+        /* Freeze Columns 1, 2, and 3 (No., Symbol, Asset) */
+        .col-freeze-1 {
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            box-shadow: 1px 0 2px rgba(0,0,0,0.05);
+        }
+        .col-freeze-2 {
+            position: sticky;
+            left: 45px;
+            z-index: 5;
+            box-shadow: 1px 0 2px rgba(0,0,0,0.05);
+        }
+        .col-freeze-3 {
+            position: sticky;
+            left: 130px;
+            z-index: 5;
+            box-shadow: 2px 0 4px rgba(0,0,0,0.08);
+        }
+
+        th.col-freeze-1, th.col-freeze-2, th.col-freeze-3 {
+            z-index: 15;
+            background-color: var(--header-yellow);
+        }
+
+        tr:nth-child(even) td.col-freeze-1,
+        tr:nth-child(even) td.col-freeze-2,
+        tr:nth-child(even) td.col-freeze-3 {
+            background-color: #fdfdfd;
+        }
+
+        .num {
+            text-align: right;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .price-input {
+            width: 80px;
+            text-align: right;
+            padding: 4px 4px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        /* Table Footer Styling */
+        tfoot tr td {
+            font-weight: 700;
+            background-color: #f1f5f9 !important;
+            border-top: 1px solid var(--border);
+            position: sticky;
+            bottom: 0;
+            z-index: 8;
+        }
+
+        tfoot tr:first-child td {
+            border-top: 2px solid var(--border);
+        }
+
+        tfoot tr td.col-freeze-1,
+        tfoot tr td.col-freeze-2,
+        tfoot tr td.col-freeze-3 {
+            z-index: 18;
+        }
+
+        .profit-positive {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .profit-negative {
+            color: var(--red);
+            font-weight: 700;
+        }
+
+        .ticker-badge {
+            font-weight: 700;
+            color: #1e40af;
+            background-color: #eff6ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="title">Gerard's Investment Portfolio</h1>
+
+    <div class="table-wrapper">
+        <table id="portfolio-table">
+            <thead>
+                <tr>
+                    <th class="center col-freeze-1" style="min-width: 45px;">No.</th>
+                    <th class="col-freeze-2" style="min-width: 85px;">Symbol</th>
+                    <th class="col-freeze-3 col-asset" style="width: 130px;">Asset</th>
+                    <th style="min-width: 90px;">Purchased<br>Date</th>
+                    <th class="num" style="min-width: 50px;">Qty</th>
+                    <th class="num" style="min-width: 95px;">Purchase<br>Price</th>
+                    <th class="num" style="min-width: 125px;">Purchase<br>Amount</th>
+                    <th class="num" style="min-width: 110px;">Current Share<br>Price</th>
+                    <th class="num" style="min-width: 125px;">Current<br>Value</th>
+                    <th class="num" style="min-width: 130px;">Profit / Loss</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-purchase="7132.00" data-date="2025-02-24" data-rate-purchase="1.00">
+                    <td class="center col-freeze-1">1</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">O39</span></td>
+                    <td class="col-freeze-3 col-asset">OCBC</td>
+                    <td>24 Feb 2025</td>
+                    <td class="num qty">400</td>
+                    <td class="num">SGD 17.83</td>
+                    <td class="num">SGD 7,132.00</td>
+                    <td class="num">SGD <input type="number" step="0.01" class="price-input" value="31.50" oninput="calculateTotals()"></td>
+                    <td class="num current-val">SGD 0.00</td>
+                    <td class="num row-profit">SGD 0.00</td>
+                </tr>
+                <tr data-purchase="3960.00" data-date="2025-02-24" data-rate-purchase="1.00">
+                    <td class="center col-freeze-1">2</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">C38U</span></td>
+                    <td class="col-freeze-3 col-asset">Capitaland Integrated Commercial Trust</td>
+                    <td>24 Feb 2025</td>
+                    <td class="num qty">2000</td>
+                    <td class="num">SGD 1.98</td>
+                    <td class="num">SGD 3,960.00</td>
+                    <td class="num">SGD <input type="number" step="0.01" class="price-input" value="2.45" oninput="calculateTotals()"></td>
+                    <td class="num current-val">SGD 0.00</td>
+                    <td class="num row-profit">SGD 0.00</td>
+                </tr>
+                <tr data-purchase="4240.00" data-date="2025-03-05" data-rate-purchase="1.00">
+                    <td class="center col-freeze-1">3</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">AJBU</span></td>
+                    <td class="col-freeze-3 col-asset">Keppel DC REIT</td>
+                    <td>5 Mar 2025</td>
+                    <td class="num qty">2000</td>
+                    <td class="num">SGD 2.12</td>
+                    <td class="num">SGD 4,240.00</td>
+                    <td class="num">SGD <input type="number" step="0.01" class="price-input" value="2.21" oninput="calculateTotals()"></td>
+                    <td class="num current-val">SGD 0.00</td>
+                    <td class="num row-profit">SGD 0.00</td>
+                </tr>
+                <tr data-purchase="896.00" data-date="2025-10-08" data-rate-purchase="1.00">
+                    <td class="center col-freeze-1">4</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">AJBU</span></td>
+                    <td class="col-freeze-3 col-asset">Keppel DC REIT</td>
+                    <td>8 Oct 2025</td>
+                    <td class="num qty">400</td>
+                    <td class="num">SGD 2.24</td>
+                    <td class="num">SGD 896.00</td>
+                    <td class="num">SGD <input type="number" step="0.01" class="price-input" value="2.21" oninput="calculateTotals()"></td>
+                    <td class="num current-val">SGD 0.00</td>
+                    <td class="num row-profit">SGD 0.00</td>
+                </tr>
+                <tr data-purchase="5160.00" data-date="2025-07-14" data-rate-purchase="1.00">
+                    <td class="center col-freeze-1">5</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">NTDU</span></td>
+                    <td class="col-freeze-3 col-asset">NTT DC REIT</td>
+                    <td>14 Jul 2025</td>
+                    <td class="num qty">4000</td>
+                    <td class="num">USD 1.00</td>
+                    <td class="num">SGD 5,160.00</td>
+                    <td class="num">USD <input type="number" step="0.01" class="price-input" value="1.05" oninput="calculateTotals()"></td>
+                    <td class="num current-val">USD 0.00</td>
+                    <td class="num row-profit">USD 0.00</td>
+                </tr>
+                <tr data-purchase="1691.00" data-date="2025-09-09" data-rate-purchase="1.35">
+                    <td class="center col-freeze-1">6</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">NVDA</span></td>
+                    <td class="col-freeze-3 col-asset">Nvidia</td>
+                    <td>9 Sep 2025</td>
+                    <td class="num qty">10</td>
+                    <td class="num">USD 169.10</td>
+                    <td class="num">USD 1,691.00</td>
+                    <td class="num">USD <input type="number" step="0.01" class="price-input" value="180.00" oninput="calculateTotals()"></td>
+                    <td class="num current-val">USD 0.00</td>
+                    <td class="num row-profit">USD 0.00</td>
+                </tr>
+                <tr data-purchase="524.72" data-date="2026-01-07" data-rate-purchase="1.32">
+                    <td class="center col-freeze-1">7</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">AAPL</span></td>
+                    <td class="col-freeze-3 col-asset">Apple</td>
+                    <td>7 Jan 2026</td>
+                    <td class="num qty">2</td>
+                    <td class="num">USD 262.36</td>
+                    <td class="num">USD 524.72</td>
+                    <td class="num">USD <input type="number" step="0.01" class="price-input" value="240.00" oninput="calculateTotals()"></td>
+                    <td class="num current-val">USD 0.00</td>
+                    <td class="num row-profit">USD 0.00</td>
+                </tr>
+                <tr data-purchase="1433.60" data-date="2026-06-03" data-rate-purchase="1.30">
+                    <td class="center col-freeze-1">8</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">GOOG</span></td>
+                    <td class="col-freeze-3 col-asset">Alphabet Class C</td>
+                    <td>3 Jun 2026</td>
+                    <td class="num qty">4</td>
+                    <td class="num">USD 358.40</td>
+                    <td class="num">USD 1,433.60</td>
+                    <td class="num">USD <input type="number" step="0.01" class="price-input" value="178.00" oninput="calculateTotals()"></td>
+                    <td class="num current-val">USD 0.00</td>
+                    <td class="num row-profit">USD 0.00</td>
+                </tr>
+                <tr data-purchase="170.58" data-date="2026-06-15" data-rate-purchase="1.30">
+                    <td class="center col-freeze-1">9</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">SPCX</span></td>
+                    <td class="col-freeze-3 col-asset">SpaceX</td>
+                    <td>15 Jun 2026</td>
+                    <td class="num qty">1</td>
+                    <td class="num">USD 170.58</td>
+                    <td class="num">USD 170.58</td>
+                    <td class="num">USD <input type="number" step="0.01" class="price-input" value="140.00" oninput="calculateTotals()"></td>
+                    <td class="num current-val">USD 0.00</td>
+                    <td class="num row-profit">USD 0.00</td>
+                </tr>
+                <tr data-purchase="5730.00" data-date="2026-07-22" data-rate-purchase="1.00">
+                    <td class="center col-freeze-1">10</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">GLU</span></td>
+                    <td class="col-freeze-3 col-asset">LION SG PHYSICAL GOLD ETF</td>
+                    <td>22 Jul 2026</td>
+                    <td class="num qty">1000</td>
+                    <td class="num">SGD 5.73</td>
+                    <td class="num">SGD 5,730.00</td>
+                    <td class="num">SGD <input type="number" step="0.01" class="price-input" value="5.80" oninput="calculateTotals()"></td>
+                    <td class="num current-val">SGD 0.00</td>
+                    <td class="num row-profit">SGD 0.00</td>
+                </tr>
+                <tr data-purchase="7329.00" data-date="2026-07-23" data-rate-purchase="1.00">
+                    <td class="center col-freeze-1">11</td>
+                    <td class="col-freeze-2"><span class="ticker-badge">D05</span></td>
+                    <td class="col-freeze-3 col-asset">DBS</td>
+                    <td>23 Jul 2026</td>
+                    <td class="num qty">100</td>
+                    <td class="num">SGD 73.29</td>
+                    <td class="num">SGD 7,329.00</td>
+                    <td class="num">SGD <input type="number" step="0.01" class="price-input" value="75.50" oninput="calculateTotals()"></td>
+                    <td class="num current-val">SGD 0.00</td>
+                    <td class="num row-profit">SGD 0.00</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <!-- Per-Currency Totals -->
+                <tr>
+                    <td class="col-freeze-1"></td>
+                    <td class="col-freeze-2"></td>
+                    <td class="col-freeze-3 col-asset" style="text-align: right;">Currency Totals:</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td class="num" style="line-height: 1.4;">
+                        SGD 34,427.00<br>
+                        USD 3,819.90
+                    </td>
+                    <td></td>
+                    <td class="num" id="tfoot-current-val" style="line-height: 1.4;">-</td>
+                    <td class="num" id="tfoot-profit-val" style="line-height: 1.4;">-</td>
+                </tr>
+                <!-- Converted Total in SGD -->
+                <tr>
+                    <td class="col-freeze-1"></td>
+                    <td class="col-freeze-2"></td>
+                    <td class="col-freeze-3 col-asset" style="text-align: right;">Total (SGD converted):</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td class="num" id="tfoot-purchase-converted">SGD 0.00</td>
+                    <td></td>
+                    <td class="num" id="tfoot-combined-val">SGD 0.00</td>
+                    <td class="num" id="tfoot-combined-profit">SGD 0.00</td>
+                </tr>
+                <!-- Overall Profit / Loss -->
+                <tr>
+                    <td class="col-freeze-1"></td>
+                    <td class="col-freeze-2"></td>
+                    <td class="col-freeze-3 col-asset" style="text-align: right;">Total Profit / Loss:</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td colspan="4" class="num" id="tfoot-profit-loss" style="font-size: 14px;">-</td>
+                </tr>
+                <!-- Annualized Yield (CAGR) -->
+                <tr>
+                    <td class="col-freeze-1"></td>
+                    <td class="col-freeze-2"></td>
+                    <td class="col-freeze-3 col-asset" style="text-align: right;">Total Annualized Yield (CAGR):</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td colspan="4" class="num" id="tfoot-cagr-val" style="font-size: 14px;">-</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script>
+    const CURRENT_USD_TO_SGD_RATE = 1.28;
+
+    function calculateTotals() {
+        const rows = document.querySelectorAll('#portfolio-table tbody tr');
+        let totalCurrentSGD = 0;
+        let totalCurrentUSD = 0;
+        let totalProfitSGD = 0;
+        let totalProfitUSD = 0;
+
+        let combinedPurchaseSGD = 0;
+        let weightedHoldingDaysSum = 0;
+
+        const today = new Date();
+
+        rows.forEach(row => {
+            const qtyText = row.querySelector('.qty').innerText.replace(/,/g, '');
+            const qty = parseFloat(qtyText) || 0;
+            
+            const priceInput = row.querySelector('.price-input');
+            const price = parseFloat(priceInput.value) || 0;
+
+            const purchaseAmount = parseFloat(row.getAttribute('data-purchase')) || 0;
+            const historicalRate = parseFloat(row.getAttribute('data-rate-purchase')) || 1.00;
+            const purchaseDate = new Date(row.getAttribute('data-date'));
+            
+            const rowTotal = qty * price;
+            const rowProfit = rowTotal - purchaseAmount;
+            const isUSD = row.innerText.includes('USD');
+            const prefix = isUSD ? 'USD ' : 'SGD ';
+
+            const costInSGD = purchaseAmount * historicalRate;
+            combinedPurchaseSGD += costInSGD;
+
+            const diffTime = Math.max(today - purchaseDate, 1);
+            const holdingDays = diffTime / (1000 * 60 * 60 * 24);
+            weightedHoldingDaysSum += costInSGD * holdingDays;
+
+            row.querySelector('.current-val').innerText = prefix + rowTotal.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            const profitCell = row.querySelector('.row-profit');
+            const sign = rowProfit >= 0 ? '+' : '';
+            profitCell.className = `num row-profit ${rowProfit >= 0 ? 'profit-positive' : 'profit-negative'}`;
+            profitCell.innerText = `${sign}${prefix}${rowProfit.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
+
+            if (isUSD) {
+                totalCurrentUSD += rowTotal;
+                totalProfitUSD += rowProfit;
+            } else {
+                totalCurrentSGD += rowTotal;
+                totalProfitSGD += rowProfit;
+            }
+        });
+
+        const combinedCurrentSGD = totalCurrentSGD + (totalCurrentUSD * CURRENT_USD_TO_SGD_RATE);
+        const combinedProfitSGD = combinedCurrentSGD - combinedPurchaseSGD;
+        const profitLossPercent = (combinedProfitSGD / combinedPurchaseSGD) * 100;
+
+        const weightedAvgDays = weightedHoldingDaysSum / combinedPurchaseSGD;
+        const weightedYears = Math.max(weightedAvgDays / 365.25, 0.01);
+        const cagr = (Math.pow(combinedCurrentSGD / combinedPurchaseSGD, 1 / weightedYears) - 1) * 100;
+
+        const formattedCurSGD = 'SGD ' + totalCurrentSGD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const formattedCurUSD = 'USD ' + totalCurrentUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        const signSGD = totalProfitSGD >= 0 ? '+' : '';
+        const signUSD = totalProfitUSD >= 0 ? '+' : '';
+        const formattedProfSGD = `${signSGD}SGD ${totalProfitSGD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const formattedProfUSD = `${signUSD}USD ${totalProfitUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+        document.getElementById('tfoot-current-val').innerHTML = `${formattedCurSGD}<br>${formattedCurUSD}`;
+        document.getElementById('tfoot-profit-val').innerHTML = `${formattedProfSGD}<br>${formattedProfUSD}`;
+        
+        document.getElementById('tfoot-purchase-converted').innerText = 'SGD ' + combinedPurchaseSGD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('tfoot-combined-val').innerText = 'SGD ' + combinedCurrentSGD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        
+        const signComb = combinedProfitSGD >= 0 ? '+' : '';
+        const combProfitCell = document.getElementById('tfoot-combined-profit');
+        combProfitCell.className = `num ${combinedProfitSGD >= 0 ? 'profit-positive' : 'profit-negative'}`;
+        combProfitCell.innerText = `${signComb}SGD ${combinedProfitSGD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+        const profitElement = document.getElementById('tfoot-profit-loss');
+        const statusClass = combinedProfitSGD >= 0 ? 'profit-positive' : 'profit-negative';
+        profitElement.className = `num ${statusClass}`;
+        profitElement.innerText = `${signComb}SGD ${combinedProfitSGD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${signComb}${profitLossPercent.toFixed(2)}%)`;
+
+        const cagrElement = document.getElementById('tfoot-cagr-val');
+        const cagrSign = cagr >= 0 ? '+' : '';
+        cagrElement.className = `num ${cagr >= 0 ? 'profit-positive' : 'profit-negative'}`;
+        cagrElement.innerText = `${cagrSign}${cagr.toFixed(2)}% p.a. (Weighted Avg Hold: ${(weightedAvgDays / 30.44).toFixed(1)} mos)`;
+    }
+
+    window.onload = calculateTotals;
+</script>
+
+</body>
+</html>
